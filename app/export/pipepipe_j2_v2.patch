@@ -1,0 +1,1623 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index b75b25d..08e1cc0 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -20,8 +20,8 @@ android {
+     compileSdk 37
+ 
+     defaultConfig {
+-        applicationId "InfinityLoop1309.NewPipeEnhanced"
+-        minSdk 24
++        applicationId "com.pipepipe.j2"
++        minSdk 21
+         //noinspection OldTargetApi,ExpiredTargetSdkVersion
+         targetSdk 36
+         versionCode baseVersionCode
+@@ -41,7 +41,7 @@ android {
+         abi {
+             reset()
+             enable true
+-            include "armeabi-v7a", "arm64-v8a", "x86_64", "x86"
++            include "armeabi-v7a"
+         }
+     }
+ 
+@@ -66,7 +66,7 @@ android {
+             if (true) {
+                 // default values when branch name could not be determined or is master or dev
+                 applicationIdSuffix ".debug"
+-                resValue "string", "app_name", "PipePipe Debug"
++                resValue "string", "app_name", "PipePipe J2 Debug"
+             } else {
+                 applicationIdSuffix ".debug." + normalizedWorkingBranch
+                 resValue "string", "app_name", "PipePipe " + workingBranch
+@@ -81,10 +81,10 @@ android {
+                 applicationIdSuffix System.getProperty('packageSuffix')
+                 resValue "string", "app_name", "PipePipe " + System.getProperty('packageSuffix')
+             } else {
+-                resValue "string", "app_name", "PipePipe"
++                resValue "string", "app_name", "PipePipe J2"
+             }
+             minifyEnabled true
+-            shrinkResources false // disabled to fix F-Droid's reproducible build
++            shrinkResources true
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+         }
+     }
+@@ -140,6 +140,10 @@ kapt {
+     correctErrorTypes true
+ }
+ 
++configurations.configureEach {
++    resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-metadata-jvm:2.3.21'
++}
++
+ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+     variant.buildConfigFields.put(
+             "VERSION_CODE",
+@@ -161,9 +165,9 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+ }
+ 
+ ext {
+-    androidxLifecycleVersion = '2.11.0'
+-    androidxRoomVersion = '2.8.4'
+-    androidxWorkVersion = '2.11.2'
++    androidxLifecycleVersion = '2.9.4'
++    androidxRoomVersion = '2.7.2'
++    androidxWorkVersion = '2.10.5'
+ 
+     exoPlayerVersion = '2.18.7'
+     googleAutoServiceVersion = '1.1.1'
+@@ -188,24 +192,28 @@ dependencies {
+ /** Kotlin **/
+     implementation "org.jetbrains.kotlin:kotlin-stdlib"
+     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+-    implementation 'androidx.compose.animation:animation:1.11.3'
+-    implementation 'androidx.compose.foundation:foundation:1.11.3'
++    implementation 'androidx.compose.animation:animation:1.9.5'
++    implementation 'androidx.compose.foundation:foundation:1.9.5'
++    implementation 'androidx.compose.runtime:runtime:1.9.5'
+     implementation 'androidx.compose.material3:material3:1.4.0'
+     implementation 'androidx.compose.material:material-icons-extended:1.7.8'
+-    implementation 'androidx.compose.ui:ui:1.11.3'
+-    implementation 'androidx.compose.ui:ui-tooling-preview:1.11.3'
++    implementation 'androidx.compose.ui:ui:1.9.5'
++    implementation 'androidx.compose.ui:ui-tooling-preview:1.9.5'
++    implementation 'androidx.activity:activity-ktx:1.11.0'
++    implementation 'androidx.activity:activity-compose:1.11.0'
+ 
+ /** AndroidX **/
+     implementation 'androidx.appcompat:appcompat:1.7.1'
+     implementation 'androidx.cardview:cardview:1.0.0'
+     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+-    implementation 'androidx.core:core-ktx:1.19.0'
++    implementation 'androidx.core:core:1.17.0'
++    implementation 'androidx.core:core-ktx:1.17.0'
+     implementation 'androidx.documentfile:documentfile:1.1.0'
+     implementation 'androidx.fragment:fragment-ktx:1.8.9'
+     implementation "androidx.lifecycle:lifecycle-livedata:${androidxLifecycleVersion}"
+     implementation "androidx.lifecycle:lifecycle-viewmodel:${androidxLifecycleVersion}"
+     implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+-    implementation 'androidx.media:media:1.8.0'
++    implementation 'androidx.media:media:1.7.1'
+     implementation 'androidx.multidex:multidex:2.0.1'
+     implementation 'androidx.preference:preference:1.2.1'
+     implementation 'androidx.recyclerview:recyclerview:1.4.0'
+@@ -214,12 +222,11 @@ dependencies {
+     kapt "androidx.room:room-compiler:${androidxRoomVersion}"
+     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+     implementation 'androidx.viewpager2:viewpager2:1.1.0'
+-    implementation 'androidx.webkit:webkit:1.15.0'
+-    implementation 'com.google.android.material:material:1.14.0'
++    implementation 'androidx.webkit:webkit:1.14.0'
++    implementation 'com.google.android.material:material:1.13.0'
+     implementation "androidx.work:work-runtime:${androidxWorkVersion}"
+     implementation "androidx.work:work-runtime-ktx:${androidxWorkVersion}"
+     implementation "androidx.work:work-rxjava3:${androidxWorkVersion}"
+-    implementation "androidx.car.app:app:1.7.0"
+ 
+ /** Third-party libraries **/
+     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+@@ -280,13 +287,6 @@ dependencies {
+ 
+ 
+ /** Debugging **/
+-    // Memory leak detection
+-    implementation "com.squareup.leakcanary:leakcanary-object-watcher-android:${leakCanaryVersion}"
+-    implementation "com.squareup.leakcanary:plumber-android:${leakCanaryVersion}"
+-    debugImplementation "com.squareup.leakcanary:leakcanary-android:${leakCanaryVersion}"
+-    // Debug bridge for Android
+-    debugImplementation "com.facebook.stetho:stetho:${stethoVersion}"
+-    debugImplementation "com.facebook.stetho:stetho-okhttp3:${stethoVersion}"
+ 
+ //    implementation 'com.arthenica:ffmpeg-kit-https:6.0-2.LTS'
+     implementation project(':ffmpeg')
+diff --git a/app/src/debug/java/org/schabi/newpipe/DebugApp.kt b/app/src/debug/java/org/schabi/newpipe/DebugApp.kt
+index cc880c9..fcc1e85 100644
+--- a/app/src/debug/java/org/schabi/newpipe/DebugApp.kt
++++ b/app/src/debug/java/org/schabi/newpipe/DebugApp.kt
+@@ -1,10 +1,6 @@
+ package org.schabi.newpipe
+ 
+ import androidx.preference.PreferenceManager
+-import com.facebook.stetho.Stetho
+-import com.facebook.stetho.okhttp3.StethoInterceptor
+-import leakcanary.AppWatcher
+-import leakcanary.LeakCanary
+ import okhttp3.OkHttpClient
+ import org.acra.ACRA
+ import org.schabi.newpipe.extractor.downloader.Downloader
+@@ -12,53 +8,13 @@ import org.schabi.newpipe.extractor.downloader.Downloader
+ class DebugApp : App() {
+     override fun onCreate() {
+         super.onCreate()
+-        if (ACRA.isACRASenderServiceProcess()) {
+-            return
+-        }
+-
+-        initStetho()
+-
+-        // Give each object 10 seconds to be GC'ed, before LeakCanary gets nosy on it
+-        AppWatcher.config = AppWatcher.config.copy(watchDurationMillis = 10000)
+-        LeakCanary.config = LeakCanary.config.copy(
+-            dumpHeap = PreferenceManager
+-                .getDefaultSharedPreferences(this).getBoolean(
+-                    getString(
+-                        R.string.allow_heap_dumping_key
+-                    ),
+-                    false
+-                )
+-        )
++        if (ACRA.isACRASenderServiceProcess()) return
+     }
+-
+     override fun getDownloader(): Downloader {
+-        val downloader = DownloaderImpl.init(
+-            OkHttpClient.Builder()
+-                .addNetworkInterceptor(StethoInterceptor())
+-        )
++        val downloader = DownloaderImpl.init(OkHttpClient.Builder())
+         setCookiesToDownloader(downloader)
+         return downloader
+     }
+-
+-    private fun initStetho() {
+-        // Create an InitializerBuilder
+-        val initializerBuilder = Stetho.newInitializerBuilder(this)
+-
+-        // Enable Chrome DevTools
+-        initializerBuilder.enableWebKitInspector(Stetho.defaultInspectorModulesProvider(this))
+-
+-        // Enable command line interface
+-        initializerBuilder.enableDumpapp(
+-            Stetho.defaultDumperPluginsProvider(applicationContext)
+-        )
+-
+-        // Use the InitializerBuilder to generate an Initializer
+-        val initializer = initializerBuilder.build()
+-
+-        // Initialize Stetho with the Initializer
+-        Stetho.initialize(initializer)
+-    }
+-
+     override fun isDisposedRxExceptionsReported(): Boolean {
+         return PreferenceManager.getDefaultSharedPreferences(this)
+             .getBoolean(getString(R.string.allow_disposed_exceptions_key), false)
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 7a6569f..7306fdf 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -96,14 +96,6 @@
+             android:foregroundServiceType="dataSync"
+             tools:node="merge" />
+ 
+-        <service
+-                android:name=".player.PlayerServiceForAuto"
+-                android:exported="true"
+-                android:foregroundServiceType="mediaPlayback">
+-            <intent-filter>
+-                <action android:name="android.media.browse.MediaBrowserService"/>
+-            </intent-filter>
+-        </service>
+ 
+         <receiver android:name=".util.MediaButtonReceiver"
+                   android:exported="true">
+@@ -158,7 +150,7 @@
+             android:name=".ExitActivity"
+             android:label="@string/general_error"
+             android:theme="@android:style/Theme.NoDisplay" />
+-        <activity android:name=".error.ErrorActivity" />
++        <activity android:name=".error.ErrorActivity" android:theme="@style/ErrorActivityTheme" />
+ 
+         <!-- giga get related -->
+         <activity
+@@ -499,10 +491,5 @@
+         <meta-data android:name="com.samsung.android.keepalive.density" android:value="true"/>
+         <!-- Version >= 3.0. DeX Dual Mode support -->
+         <meta-data android:name="com.samsung.android.multidisplay.keep_process_alive" android:value="true"/>
+-        <!-- Android Auto -->
+-        <meta-data android:name="com.google.android.gms.car.application"
+-            android:resource="@xml/automotive_app_desc" />
+-        <meta-data android:name="com.google.android.gms.car.notification.SmallIcon"
+-            android:resource="@mipmap/ic_launcher" />
+     </application>
+ </manifest>
+diff --git a/app/src/main/java/org/schabi/newpipe/App.java b/app/src/main/java/org/schabi/newpipe/App.java
+index 98be76a..94c20e3 100644
+--- a/app/src/main/java/org/schabi/newpipe/App.java
++++ b/app/src/main/java/org/schabi/newpipe/App.java
+@@ -10,7 +10,6 @@ import android.text.TextUtils;
+ import android.util.Log;
+ 
+ import androidx.annotation.NonNull;
+-import androidx.car.app.connection.CarConnection;
+ import androidx.core.app.NotificationChannelCompat;
+ import androidx.core.app.NotificationManagerCompat;
+ import androidx.multidex.MultiDexApplication;
+@@ -74,7 +73,6 @@ public class App extends MultiDexApplication {
+     private static final String TAG = App.class.toString();
+     private static App app;
+ 
+-    private CarConnectionStateReceiver carConnectionReceiver;
+ 
+     @NonNull
+     public static App getApp() {
+@@ -92,6 +90,9 @@ public class App extends MultiDexApplication {
+         super.onCreate();
+         app = this;
+ 
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
++            org.schabi.newpipe.util.TLSSocketFactoryCompat.setAsDefault();
++        }
+         if (ACRA.isACRASenderServiceProcess()) {
+             Log.i(TAG, "This is the ACRA sender process! "
+                     + "Aborting initialization of App[onCreate]");
+@@ -106,19 +107,6 @@ public class App extends MultiDexApplication {
+             return;
+         }
+ 
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+-            registerCarConnectionReceiver();
+-            CarConnection carConnection = new CarConnection(this);
+-            carConnection.getType().observeForever(new androidx.lifecycle.Observer<Integer>() {
+-                @Override
+-                public void onChanged(Integer connectionState) {
+-                    boolean isConnected = (connectionState != null && connectionState != CarConnection.CONNECTION_TYPE_NOT_CONNECTED);
+-                    Log.d(TAG, "Initial check: Is car connected? " + isConnected);
+-                    CarConnectionStateReceiver.setCarConnectionState(isConnected);
+-                    carConnection.getType().removeObserver(this);
+-                }
+-            });
+-        }
+ 
+         // Initialize settings first because others inits can use its values
+         NewPipeSettings.initSettings(this);
+@@ -126,8 +114,6 @@ public class App extends MultiDexApplication {
+         // while attaching the activity's base context.
+         ThemeHelper.setDayNightMode(this);
+ 
+-        // Initialize Android Auto component state based on preference
+-        DeviceUtils.updateAndroidAutoComponentState(this);
+ 
+         NewPipe.init(getDownloader(),
+             Localization.getPreferredLocalization(this),
+@@ -238,26 +224,8 @@ public class App extends MultiDexApplication {
+     public void onTerminate() {
+         super.onTerminate();
+         PicassoHelper.terminate();
+-        if (carConnectionReceiver != null) {
+-            unregisterReceiver(carConnectionReceiver);
+-        }
+     }
+ 
+-    private void registerCarConnectionReceiver() {
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+-            carConnectionReceiver = new CarConnectionStateReceiver();
+-            IntentFilter filter = new IntentFilter(
+-                    "androidx.car.app.connection.action.CAR_CONNECTION_UPDATED"
+-            );
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+-                // Android 13+ requires explicit export flag
+-                registerReceiver(carConnectionReceiver, filter, Context.RECEIVER_EXPORTED);
+-            } else {
+-                registerReceiver(carConnectionReceiver, filter);
+-            }
+-            Log.d("CarConnectionReceiver", "Receiver registered dynamically");
+-        }
+-    }
+ 
+ 
+     protected Downloader getDownloader() {
+diff --git a/app/src/main/java/org/schabi/newpipe/BaseFragment.java b/app/src/main/java/org/schabi/newpipe/BaseFragment.java
+index 07122c7..e2de52c 100644
+--- a/app/src/main/java/org/schabi/newpipe/BaseFragment.java
++++ b/app/src/main/java/org/schabi/newpipe/BaseFragment.java
+@@ -10,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity;
+ import androidx.fragment.app.Fragment;
+ import androidx.fragment.app.FragmentManager;
+ 
+-import leakcanary.AppWatcher;
+ 
+ public abstract class BaseFragment extends Fragment {
+     protected final String TAG = getClass().getSimpleName() + "@" + Integer.toHexString(hashCode());
+@@ -78,7 +77,6 @@ public abstract class BaseFragment extends Fragment {
+     public void onDestroy() {
+         super.onDestroy();
+ 
+-        AppWatcher.INSTANCE.getObjectWatcher().watch(this);
+     }
+ 
+     /*//////////////////////////////////////////////////////////////////////////
+diff --git a/app/src/main/java/org/schabi/newpipe/DownloaderImpl.java b/app/src/main/java/org/schabi/newpipe/DownloaderImpl.java
+index 70305d5..0dc166a 100644
+--- a/app/src/main/java/org/schabi/newpipe/DownloaderImpl.java
++++ b/app/src/main/java/org/schabi/newpipe/DownloaderImpl.java
+@@ -125,6 +125,9 @@ public final class DownloaderImpl extends Downloader {
+     private volatile YoutubePlayerResponseCache youtubePlayerResponseCache;
+ 
+     private DownloaderImpl(final OkHttpClient.Builder builder) {
++        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) {
++            enableModernTLS(builder);
++        }
+         this.client = builder
+                 .addNetworkInterceptor(BOT_CHECK_INTERCEPTOR)
+                 .addNetworkInterceptor(NETWORK_INFO_INTERCEPTOR)
+@@ -200,7 +203,9 @@ public final class DownloaderImpl extends Downloader {
+                 throw new IllegalStateException("Unexpected default trust managers:"
+                         + Arrays.toString(trustManagers));
+             }
+-            final X509TrustManager trustManager = (X509TrustManager) trustManagers[0];
++            final X509TrustManager mergedTm = TLSSocketFactoryCompat.getMergedTrustManager();
++            final X509TrustManager trustManager = mergedTm != null
++                    ? mergedTm : (X509TrustManager) trustManagers[0];
+ 
+             // insert our own TLSSocketFactory
+             final SSLSocketFactory sslSocketFactory = TLSSocketFactoryCompat.getInstance();
+diff --git a/app/src/main/java/org/schabi/newpipe/SharedWebViewRuntime.java b/app/src/main/java/org/schabi/newpipe/SharedWebViewRuntime.java
+index 860e259..b41da21 100644
+--- a/app/src/main/java/org/schabi/newpipe/SharedWebViewRuntime.java
++++ b/app/src/main/java/org/schabi/newpipe/SharedWebViewRuntime.java
+@@ -11,11 +11,10 @@ import android.webkit.ConsoleMessage;
+ import android.webkit.JavascriptInterface;
+ import android.webkit.ValueCallback;
+ import android.webkit.WebChromeClient;
+-import android.webkit.WebResourceError;
+ import android.webkit.WebResourceRequest;
+ import android.webkit.WebSettings;
+ import android.webkit.WebView;
+-import android.webkit.WebViewClient;
++import org.schabi.newpipe.util.WebViewClientCompatHelper;
+ 
+ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+@@ -361,26 +360,17 @@ public final class SharedWebViewRuntime {
+                     return true;
+                 }
+             });
+-            view.setWebViewClient(new WebViewClient() {
+-                @Override
+-                public void onPageFinished(final WebView view, final String url) {
+-                    // WebView 44/83 occasionally misses this callback for a headless local page.
+-                    // Readiness is therefore determined only by the local document's bridge call.
+-                    Log.i(TAG, "page finished url=" + url + " attempt=" + attempt.number
+-                            + " elapsedMs=" + attempt.elapsedMs());
+-                }
+-
+-                @Override
+-                public void onReceivedError(final WebView view, final WebResourceRequest request,
+-                                            final WebResourceError webError) {
+-                    super.onReceivedError(view, request, webError);
+-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && request.isForMainFrame()) {
+-                        retryOrFail(attempt, new IllegalStateException(
+-                                "WebView runtime main frame error " + webError.getErrorCode()
+-                                        + ": " + webError.getDescription()));
+-                    }
+-                }
+-            });
++            view.setWebViewClient(WebViewClientCompatHelper.createClient(
++                    (w, url) -> {
++                        Log.i(TAG, "page finished url=" + url + " attempt=" + attempt.number
++                                + " elapsedMs=" + attempt.elapsedMs());
++                        return kotlin.Unit.INSTANCE;
++                    },
++                    (code, desc) -> retryOrFail(attempt, new IllegalStateException(
++                            "WebView runtime main frame error " + code + ": " + desc)),
++                    null,
++                    null
++            ));
+             view.loadDataWithBaseURL("https://www.youtube.com/",
+                     runtimeDocument(attempt.id),
+                     "text/html", "UTF-8", null);
+diff --git a/app/src/main/java/org/schabi/newpipe/cast/CastReceiver.kt b/app/src/main/java/org/schabi/newpipe/cast/CastReceiver.kt
+index 39ad22b..13b2301 100644
+--- a/app/src/main/java/org/schabi/newpipe/cast/CastReceiver.kt
++++ b/app/src/main/java/org/schabi/newpipe/cast/CastReceiver.kt
+@@ -289,7 +289,7 @@ class CastReceiver private constructor(private val context: Context) :
+          * (Settings.Global.DEVICE_NAME, same as Google Cast/Bluetooth), else Build.MODEL.
+          */
+         fun deviceName(context: Context): String = resolveDeviceName(
+-            Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) else null
+         )
+ 
+         fun resolveDeviceName(userDeviceName: String?): String {
+diff --git a/app/src/main/java/org/schabi/newpipe/error/ErrorActivity.java b/app/src/main/java/org/schabi/newpipe/error/ErrorActivity.java
+index 8695908..1dd220f 100644
+--- a/app/src/main/java/org/schabi/newpipe/error/ErrorActivity.java
++++ b/app/src/main/java/org/schabi/newpipe/error/ErrorActivity.java
+@@ -105,8 +105,11 @@ public class ErrorActivity extends AppCompatActivity {
+         assureCorrectAppLanguage(this);
+         super.onCreate(savedInstanceState);
+ 
+-        ThemeHelper.setDayNightMode(this);
+-        ThemeHelper.setTheme(this);
++        try {
++            ThemeHelper.setDayNightMode(this);
++        } catch (final Throwable ignored) {
++            // Keep plain ErrorActivityTheme usable on error fallback
++        }
+ 
+         activityErrorBinding = ActivityErrorBinding.inflate(getLayoutInflater());
+         setContentView(activityErrorBinding.getRoot());
+diff --git a/app/src/main/java/org/schabi/newpipe/info_list/InfoListAdapter.java b/app/src/main/java/org/schabi/newpipe/info_list/InfoListAdapter.java
+index 9a9f3d6..a83d3bf 100644
+--- a/app/src/main/java/org/schabi/newpipe/info_list/InfoListAdapter.java
++++ b/app/src/main/java/org/schabi/newpipe/info_list/InfoListAdapter.java
+@@ -127,14 +127,10 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
+ 
+     private void bindSelection(final RecyclerView.ViewHolder holder, final InfoItem item) {
+         final boolean selected = selectionState != null && selectionState.isSelected(item);
+-        if (selected) {
+-            final int accent = ThemeHelper.resolveColorFromAttr(holder.itemView.getContext(),
+-                    android.R.attr.colorAccent);
+-            // ~24% alpha overlay keeps the thumbnail and text readable
+-            holder.itemView.setForeground(new ColorDrawable((accent & 0x00FFFFFF) | 0x3D000000));
+-        } else {
+-            holder.itemView.setForeground(null);
+-        }
++        final int accent = ThemeHelper.resolveColorFromAttr(holder.itemView.getContext(),
++                android.R.attr.colorAccent);
++        org.schabi.newpipe.util.SelectionHighlightHelper.applySelectionOverlay(
++                holder.itemView, selected, accent);
+     }
+ 
+     public void setFooterSupplier(@Nullable final Supplier<View> supplier) {
+diff --git a/app/src/main/java/org/schabi/newpipe/local/LocalItemListAdapter.java b/app/src/main/java/org/schabi/newpipe/local/LocalItemListAdapter.java
+index d6ec222..9755625 100644
+--- a/app/src/main/java/org/schabi/newpipe/local/LocalItemListAdapter.java
++++ b/app/src/main/java/org/schabi/newpipe/local/LocalItemListAdapter.java
+@@ -136,14 +136,10 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
+ 
+     private void bindSelection(final RecyclerView.ViewHolder holder, final LocalItem item) {
+         final boolean selected = selectionState != null && selectionState.isSelected(item);
+-        if (selected) {
+-            final int accent = ThemeHelper.resolveColorFromAttr(holder.itemView.getContext(),
+-                    android.R.attr.colorAccent);
+-            // ~24% alpha overlay keeps the thumbnail and text readable
+-            holder.itemView.setForeground(new ColorDrawable((accent & 0x00FFFFFF) | 0x3D000000));
+-        } else {
+-            holder.itemView.setForeground(null);
+-        }
++        final int accent = ThemeHelper.resolveColorFromAttr(holder.itemView.getContext(),
++                android.R.attr.colorAccent);
++        org.schabi.newpipe.util.SelectionHighlightHelper.applySelectionOverlay(
++                holder.itemView, selected, accent);
+     }
+ 
+     public void addItems(@Nullable final List<? extends LocalItem> data) {
+diff --git a/app/src/main/java/org/schabi/newpipe/local/feed/item/StreamItem.kt b/app/src/main/java/org/schabi/newpipe/local/feed/item/StreamItem.kt
+index 22dda46..9cc208f 100644
+--- a/app/src/main/java/org/schabi/newpipe/local/feed/item/StreamItem.kt
++++ b/app/src/main/java/org/schabi/newpipe/local/feed/item/StreamItem.kt
+@@ -74,13 +74,10 @@ data class StreamItem(
+ 
+     private fun bindSelection(viewBinding: ListStreamItemBinding) {
+         val root = viewBinding.root
+-        if (isItemSelected) {
+-            val accent = ThemeHelper.resolveColorFromAttr(root.context, android.R.attr.colorAccent)
+-            // ~24% alpha overlay keeps the thumbnail and text readable
+-            root.foreground = ColorDrawable((accent and 0x00FFFFFF) or 0x3D000000)
+-        } else {
+-            root.foreground = null
+-        }
++        val accent = ThemeHelper.resolveColorFromAttr(root.context, android.R.attr.colorAccent)
++        org.schabi.newpipe.util.SelectionHighlightHelper.applySelectionOverlay(
++            root, isItemSelected, accent
++        )
+     }
+ 
+     override fun bind(viewBinding: ListStreamItemBinding, position: Int) {
+diff --git a/app/src/main/java/org/schabi/newpipe/local/feed/notifications/NotificationWorker.kt b/app/src/main/java/org/schabi/newpipe/local/feed/notifications/NotificationWorker.kt
+index 6abbb51..62eb8b2 100644
+--- a/app/src/main/java/org/schabi/newpipe/local/feed/notifications/NotificationWorker.kt
++++ b/app/src/main/java/org/schabi/newpipe/local/feed/notifications/NotificationWorker.kt
+@@ -77,8 +77,13 @@ class NotificationWorker(
+             .setPriority(NotificationCompat.PRIORITY_LOW)
+             .setContentTitle(applicationContext.getString(R.string.feed_notification_loading))
+             .build()
+-        setForegroundAsync(ForegroundInfo(FeedLoadService.NOTIFICATION_ID, notification,
+-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
++        val fgInfo = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
++            ForegroundInfo(FeedLoadService.NOTIFICATION_ID, notification,
++                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
++        } else {
++            ForegroundInfo(FeedLoadService.NOTIFICATION_ID, notification)
++        }
++        setForegroundAsync(fgInfo)
+     }
+ 
+     companion object {
+diff --git a/app/src/main/java/org/schabi/newpipe/player/PlayQueueActivity.java b/app/src/main/java/org/schabi/newpipe/player/PlayQueueActivity.java
+index 9e698e0..e79d689 100644
+--- a/app/src/main/java/org/schabi/newpipe/player/PlayQueueActivity.java
++++ b/app/src/main/java/org/schabi/newpipe/player/PlayQueueActivity.java
+@@ -213,8 +213,6 @@ public final class PlayQueueActivity extends AppCompatActivity
+                     player = ((PlayerServiceBinder) service).getPlayerInstance();
+                 } else if (service instanceof PlayerService.LocalBinder) {
+                     player = ((PlayerService.LocalBinder) service).getPlayer();
+-                } else if (service instanceof PlayerServiceForAuto.LocalBinder) {
+-                    player = ((PlayerServiceForAuto.LocalBinder) service).getService().getPlayer();
+                 }
+ 
+                 if (player == null || player.getPlayQueue() == null
+diff --git a/app/src/main/java/org/schabi/newpipe/settings/AdvancedSettingsFragment.java b/app/src/main/java/org/schabi/newpipe/settings/AdvancedSettingsFragment.java
+index 3738e58..a4d3c06 100644
+--- a/app/src/main/java/org/schabi/newpipe/settings/AdvancedSettingsFragment.java
++++ b/app/src/main/java/org/schabi/newpipe/settings/AdvancedSettingsFragment.java
+@@ -71,18 +71,7 @@ public class AdvancedSettingsFragment extends BasePreferenceFragment implements
+     private void initializeAndroidAutoPreference() {
+         final SwitchPreferenceCompat androidAutoPref = findPreference(getString(R.string.disable_android_auto_key));
+         if (androidAutoPref != null) {
+-            final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
+-            final String key = getString(R.string.disable_android_auto_key);
+-            final String initKey = key + "_initialized";
+-
+-            if (!prefs.contains(initKey)) {
+-                final boolean defaultValue = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU;
+-                prefs.edit()
+-                    .putBoolean(key, defaultValue)
+-                    .putBoolean(initKey, true)
+-                    .apply();
+-                androidAutoPref.setChecked(defaultValue);
+-            }
++            androidAutoPref.setVisible(false);
+         }
+     }
+ 
+diff --git a/app/src/main/java/org/schabi/newpipe/util/DeviceUtils.java b/app/src/main/java/org/schabi/newpipe/util/DeviceUtils.java
+index 3f4f33d..29b6513 100644
+--- a/app/src/main/java/org/schabi/newpipe/util/DeviceUtils.java
++++ b/app/src/main/java/org/schabi/newpipe/util/DeviceUtils.java
+@@ -21,7 +21,6 @@ import androidx.preference.PreferenceManager;
+ import org.schabi.newpipe.App;
+ import org.schabi.newpipe.R;
+ import org.schabi.newpipe.player.PlayerService;
+-import org.schabi.newpipe.player.PlayerServiceForAuto;
+ 
+ public final class DeviceUtils {
+ 
+@@ -249,24 +248,14 @@ public final class DeviceUtils {
+     }
+ 
+     public static boolean isUsingFromAndroidAuto() {
+-        return CarConnectionStateReceiver.isCarConnected();
++        return false;
+     }
+ 
+     public static Class<? extends Service> getPlayerServiceClass() {
+-        return isUsingFromAndroidAuto()? PlayerServiceForAuto.class: PlayerService.class;
++        return PlayerService.class;
+     }
+ 
+     public static void updateAndroidAutoComponentState(final Context context) {
+-        final boolean defaultValue = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU;
+-        final boolean isDisabled = PreferenceManager.getDefaultSharedPreferences(context)
+-                .getBoolean(context.getString(R.string.disable_android_auto_key), defaultValue);
+-        final PackageManager pm = context.getPackageManager();
+-        final ComponentName component = new ComponentName(context, PlayerServiceForAuto.class);
+-        
+-        final int newState = isDisabled 
+-            ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED 
+-            : PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+-            
+-        pm.setComponentEnabledSetting(component, newState, PackageManager.DONT_KILL_APP);
++        // Android Auto removed in J2 port
+     }
+ }
+diff --git a/app/src/main/java/org/schabi/newpipe/util/LoginSessions.kt b/app/src/main/java/org/schabi/newpipe/util/LoginSessions.kt
+index a8a4d94..1d75d1b 100644
+--- a/app/src/main/java/org/schabi/newpipe/util/LoginSessions.kt
++++ b/app/src/main/java/org/schabi/newpipe/util/LoginSessions.kt
+@@ -8,7 +8,6 @@ import android.os.Handler
+ import android.os.Looper
+ import android.util.Log
+ import android.webkit.CookieManager
+-import android.webkit.WebResourceError
+ import android.webkit.WebResourceRequest
+ import android.webkit.WebResourceResponse
+ import android.webkit.WebView
+@@ -319,32 +318,22 @@ object LoginSessions {
+         webView.settings.javaScriptEnabled = true
+         webView.settings.domStorageEnabled = true
+         account.userAgent?.let { webView.settings.userAgentString = it }
+-        webView.webViewClient = object : WebViewClient() {
+-            override fun onPageFinished(view: WebView, url: String) {
+-                if (evaluating) return
+-                evaluating = true
+-                // give the page scripts time to rotate the cookies
+-                handler.postDelayed({ evaluate() }, SETTLE_DELAY_MS)
+-            }
+-
+-            override fun onReceivedError(
+-                view: WebView,
+-                request: WebResourceRequest,
+-                error: WebResourceError,
+-            ) {
+-                // offline or blocked: no conclusion about the session
+-                if (request.isForMainFrame) finish()
+-            }
+-
+-            override fun onReceivedHttpError(
+-                view: WebView,
+-                request: WebResourceRequest,
+-                errorResponse: WebResourceResponse,
+-            ) {
+-                // server error or rate limit: no conclusion about the session
+-                if (request.isForMainFrame) finish()
+-            }
+-        }
++        webView.webViewClient = WebViewClientCompatHelper.createClient(
++            onPageFinished = { _, _ ->
++                if (!evaluating) {
++                    evaluating = true
++                    handler.postDelayed({ evaluate() }, SETTLE_DELAY_MS)
++                }
++            },
++            onMainFrameError = object : WebViewClientCompatHelper.MainFrameErrorListener {
++                override fun onMainFrameError(code: Int, description: String) {
++                    finish()
++                }
++            },
++            onHttpErrorMainFrame = {
++                finish()
++            },
++        )
+         seed(account)
+         webView.loadUrl(account.refreshUrl)
+     }
+diff --git a/app/src/main/java/org/schabi/newpipe/util/SelectionHighlightHelper.java b/app/src/main/java/org/schabi/newpipe/util/SelectionHighlightHelper.java
+new file mode 100644
+index 0000000..e33809b
+--- /dev/null
++++ b/app/src/main/java/org/schabi/newpipe/util/SelectionHighlightHelper.java
+@@ -0,0 +1,36 @@
++package org.schabi.newpipe.util;
++
++import android.graphics.drawable.ColorDrawable;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.LayerDrawable;
++import android.os.Build;
++import android.view.View;
++import android.widget.FrameLayout;
++import androidx.annotation.NonNull;
++import org.schabi.newpipe.R;
++
++public final class SelectionHighlightHelper {
++    private SelectionHighlightHelper() {}
++    public static void applySelectionOverlay(@NonNull final View view, final boolean selected, final int accentColor) {
++        final int overlayColor = (accentColor & 0x00FFFFFF) | 0x3D000000;
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
++            view.setForeground(selected ? new ColorDrawable(overlayColor) : null);
++        } else if (view instanceof FrameLayout) {
++            ((FrameLayout) view).setForeground(selected ? new ColorDrawable(overlayColor) : null);
++        } else if (selected) {
++            Object saved = view.getTag(R.id.selection_original_background);
++            if (saved == null) {
++                saved = view.getBackground();
++                view.setTag(R.id.selection_original_background, saved != null ? saved : Boolean.FALSE);
++            }
++            final ColorDrawable overlay = new ColorDrawable(overlayColor);
++            view.setBackground(saved instanceof Drawable ? new LayerDrawable(new Drawable[]{(Drawable) saved, overlay}) : overlay);
++        } else {
++            final Object saved = view.getTag(R.id.selection_original_background);
++            if (saved != null) {
++                view.setBackground(saved instanceof Drawable ? (Drawable) saved : null);
++                view.setTag(R.id.selection_original_background, null);
++            }
++        }
++    }
++}
+diff --git a/app/src/main/java/org/schabi/newpipe/util/TLSSocketFactoryCompat.java b/app/src/main/java/org/schabi/newpipe/util/TLSSocketFactoryCompat.java
+index 05e6940..f72014d 100644
+--- a/app/src/main/java/org/schabi/newpipe/util/TLSSocketFactoryCompat.java
++++ b/app/src/main/java/org/schabi/newpipe/util/TLSSocketFactoryCompat.java
+@@ -1,104 +1,150 @@
+ package org.schabi.newpipe.util;
+ 
++import java.io.ByteArrayInputStream;
+ import java.io.IOException;
+ import java.net.InetAddress;
+ import java.net.Socket;
++import java.nio.charset.StandardCharsets;
+ import java.security.KeyManagementException;
++import java.security.KeyStore;
+ import java.security.NoSuchAlgorithmException;
+-
++import java.security.cert.CertificateException;
++import java.security.cert.CertificateFactory;
++import java.security.cert.X509Certificate;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
+ import javax.net.ssl.HttpsURLConnection;
+ import javax.net.ssl.SSLContext;
+ import javax.net.ssl.SSLSocket;
+ import javax.net.ssl.SSLSocketFactory;
+-
++import javax.net.ssl.TrustManager;
++import javax.net.ssl.TrustManagerFactory;
++import javax.net.ssl.X509TrustManager;
+ import android.util.Log;
+ 
+-
+-/**
+- * This is an extension of the SSLSocketFactory which enables TLS 1.2 and 1.1.
+- * Created for usage on Android 4.1-4.4 devices, which haven't enabled those by default.
+- */
+ public class TLSSocketFactoryCompat extends SSLSocketFactory {
+-
+     private static final String TAG = "TLSSocketFactoryCom";
++    private static final String ISRG_ROOT_X1_PEM =
++            "-----BEGIN CERTIFICATE-----\n"
++            + "MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw\n"
++            + "TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh\n"
++            + "cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4\n"
++            + "WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu\n"
++            + "ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY\n"
++            + "MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc\n"
++            + "h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+\n"
++            + "0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U\n"
++            + "A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW\n"
++            + "T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH\n"
++            + "B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC\n"
++            + "B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv\n"
++            + "KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn\n"
++            + "OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn\n"
++            + "jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw\n"
++            + "qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI\n"
++            + "rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV\n"
++            + "HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq\n"
++            + "hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL\n"
++            + "ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ\n"
++            + "3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK\n"
++            + "NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5\n"
++            + "ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur\n"
++            + "TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC\n"
++            + "jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc\n"
++            + "oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq\n"
++            + "4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA\n"
++            + "mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d\n"
++            + "emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=\n"
++            + "-----END CERTIFICATE-----\n";
+ 
+     private static TLSSocketFactoryCompat instance = null;
+-
++    private static X509TrustManager mergedTrustManager = null;
+     private final SSLSocketFactory internalSSLSocketFactory;
+ 
+     public TLSSocketFactoryCompat() throws KeyManagementException, NoSuchAlgorithmException {
++        final X509TrustManager tm = getMergedTrustManager();
+         final SSLContext context = SSLContext.getInstance("TLS");
+-        context.init(null, null, null);
++        context.init(null, tm != null ? new TrustManager[]{tm} : null, null);
+         internalSSLSocketFactory = context.getSocketFactory();
+     }
+ 
+-    public static TLSSocketFactoryCompat getInstance()
+-            throws NoSuchAlgorithmException, KeyManagementException {
+-        if (instance != null) {
+-            return instance;
+-        }
+-        instance = new TLSSocketFactoryCompat();
+-        return instance;
+-    }
+-
+-    public static void setAsDefault() {
++    public static synchronized X509TrustManager getMergedTrustManager() {
++        if (mergedTrustManager != null) return mergedTrustManager;
+         try {
+-            HttpsURLConnection.setDefaultSSLSocketFactory(getInstance());
+-        } catch (NoSuchAlgorithmException | KeyManagementException e) {
+-            Log.e(TAG, "Unable to setAsDefault", e);
++            final TrustManagerFactory defaultTmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
++            defaultTmf.init((KeyStore) null);
++            X509TrustManager systemTm = null;
++            for (final TrustManager tm : defaultTmf.getTrustManagers()) {
++                if (tm instanceof X509TrustManager) { systemTm = (X509TrustManager) tm; break; }
++            }
++            final KeyStore extraKs = KeyStore.getInstance(KeyStore.getDefaultType());
++            extraKs.load(null, null);
++            final CertificateFactory cf = CertificateFactory.getInstance("X.509");
++            extraKs.setCertificateEntry("isrg_root_x1", cf.generateCertificate(
++                    new ByteArrayInputStream(ISRG_ROOT_X1_PEM.getBytes(StandardCharsets.US_ASCII))));
++            final TrustManagerFactory extraTmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
++            extraTmf.init(extraKs);
++            X509TrustManager extraTm = null;
++            for (final TrustManager tm : extraTmf.getTrustManagers()) {
++                if (tm instanceof X509TrustManager) { extraTm = (X509TrustManager) tm; break; }
++            }
++            if (systemTm != null && extraTm != null) {
++                mergedTrustManager = new CompositeX509TrustManager(systemTm, extraTm);
++                return mergedTrustManager;
++            }
++            return systemTm;
++        } catch (final Exception e) {
++            Log.e(TAG, "Unable to build merged TrustManager", e);
++            return null;
+         }
+     }
+ 
+-    @Override
+-    public String[] getDefaultCipherSuites() {
+-        return internalSSLSocketFactory.getDefaultCipherSuites();
+-    }
+-
+-    @Override
+-    public String[] getSupportedCipherSuites() {
+-        return internalSSLSocketFactory.getSupportedCipherSuites();
+-    }
+-
+-    @Override
+-    public Socket createSocket() throws IOException {
+-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket());
+-    }
+-
+-    @Override
+-    public Socket createSocket(final Socket s, final String host, final int port,
+-                               final boolean autoClose) throws IOException {
+-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(s, host, port, autoClose));
+-    }
+-
+-    @Override
+-    public Socket createSocket(final String host, final int port) throws IOException {
+-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(host, port));
+-    }
+-
+-    @Override
+-    public Socket createSocket(final String host, final int port, final InetAddress localHost,
+-                               final int localPort) throws IOException {
+-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(
+-                host, port, localHost, localPort));
++    public static synchronized TLSSocketFactoryCompat getInstance() throws NoSuchAlgorithmException, KeyManagementException {
++        if (instance == null) instance = new TLSSocketFactoryCompat();
++        return instance;
+     }
+ 
+-    @Override
+-    public Socket createSocket(final InetAddress host, final int port) throws IOException {
+-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(host, port));
++    public static void setAsDefault() {
++        try { HttpsURLConnection.setDefaultSSLSocketFactory(getInstance()); }
++        catch (final NoSuchAlgorithmException | KeyManagementException e) { Log.e(TAG, "Unable to setAsDefault", e); }
+     }
+ 
+-    @Override
+-    public Socket createSocket(final InetAddress address, final int port,
+-                               final InetAddress localAddress, final int localPort)
+-            throws IOException {
+-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(
+-                address, port, localAddress, localPort));
+-    }
++    @Override public String[] getDefaultCipherSuites() { return internalSSLSocketFactory.getDefaultCipherSuites(); }
++    @Override public String[] getSupportedCipherSuites() { return internalSSLSocketFactory.getSupportedCipherSuites(); }
++    @Override public Socket createSocket() throws IOException { return enableTLSOnSocket(internalSSLSocketFactory.createSocket()); }
++    @Override public Socket createSocket(final Socket s, final String h, final int p, final boolean a) throws IOException { return enableTLSOnSocket(internalSSLSocketFactory.createSocket(s, h, p, a)); }
++    @Override public Socket createSocket(final String h, final int p) throws IOException { return enableTLSOnSocket(internalSSLSocketFactory.createSocket(h, p)); }
++    @Override public Socket createSocket(final String h, final int p, final InetAddress lh, final int lp) throws IOException { return enableTLSOnSocket(internalSSLSocketFactory.createSocket(h, p, lh, lp)); }
++    @Override public Socket createSocket(final InetAddress h, final int p) throws IOException { return enableTLSOnSocket(internalSSLSocketFactory.createSocket(h, p)); }
++    @Override public Socket createSocket(final InetAddress a, final int p, final InetAddress la, final int lp) throws IOException { return enableTLSOnSocket(internalSSLSocketFactory.createSocket(a, p, la, lp)); }
+ 
+     private Socket enableTLSOnSocket(final Socket socket) {
+         if (socket instanceof SSLSocket) {
+-            ((SSLSocket) socket).setEnabledProtocols(new String[]{"TLSv1.1", "TLSv1.2"});
++            final SSLSocket ssl = (SSLSocket) socket;
++            final List<String> supported = Arrays.asList(ssl.getSupportedProtocols());
++            final List<String> enabled = new ArrayList<>();
++            if (supported.contains("TLSv1.2")) enabled.add("TLSv1.2");
++            if (supported.contains("TLSv1.3")) enabled.add("TLSv1.3");
++            if (!enabled.isEmpty()) ssl.setEnabledProtocols(enabled.toArray(new String[0]));
+         }
+         return socket;
+     }
++
++    private static final class CompositeX509TrustManager implements X509TrustManager {
++        private final X509TrustManager primary, secondary;
++        CompositeX509TrustManager(final X509TrustManager p, final X509TrustManager s) { primary = p; secondary = s; }
++        @Override public void checkClientTrusted(final X509Certificate[] c, final String a) throws CertificateException {
++            try { primary.checkClientTrusted(c, a); } catch (final CertificateException e) { secondary.checkClientTrusted(c, a); }
++        }
++        @Override public void checkServerTrusted(final X509Certificate[] c, final String a) throws CertificateException {
++            try { primary.checkServerTrusted(c, a); } catch (final CertificateException e) { secondary.checkServerTrusted(c, a); }
++        }
++        @Override public X509Certificate[] getAcceptedIssuers() {
++            final List<X509Certificate> out = new ArrayList<>();
++            out.addAll(Arrays.asList(primary.getAcceptedIssuers()));
++            out.addAll(Arrays.asList(secondary.getAcceptedIssuers()));
++            return out.toArray(new X509Certificate[0]);
++        }
++    }
+ }
+diff --git a/app/src/main/java/org/schabi/newpipe/util/WebViewClientCompatHelper.kt b/app/src/main/java/org/schabi/newpipe/util/WebViewClientCompatHelper.kt
+new file mode 100644
+index 0000000..41281da
+--- /dev/null
++++ b/app/src/main/java/org/schabi/newpipe/util/WebViewClientCompatHelper.kt
+@@ -0,0 +1,77 @@
++package org.schabi.newpipe.util
++
++import android.os.Build
++import android.webkit.WebResourceError
++import android.webkit.WebResourceRequest
++import android.webkit.WebResourceResponse
++import android.webkit.WebView
++import android.webkit.WebViewClient
++import androidx.annotation.RequiresApi
++
++object WebViewClientCompatHelper {
++    interface MainFrameErrorListener {
++        fun onMainFrameError(code: Int, description: String)
++    }
++
++    @JvmStatic
++    fun createClient(
++        onPageFinished: (WebView, String?) -> Unit,
++        onMainFrameError: MainFrameErrorListener,
++        shouldInterceptRequest: ((WebView, WebResourceRequest) -> WebResourceResponse?)? = null,
++        onHttpErrorMainFrame: (() -> Unit)? = null,
++    ): WebViewClient {
++        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
++            Api23WebViewClient(onPageFinished, onMainFrameError, shouldInterceptRequest, onHttpErrorMainFrame)
++        } else {
++            LegacyWebViewClient(onPageFinished, onMainFrameError, shouldInterceptRequest)
++        }
++    }
++
++    private class LegacyWebViewClient(
++        private val pageFinished: (WebView, String?) -> Unit,
++        private val mainFrameError: MainFrameErrorListener,
++        private val interceptRequest: ((WebView, WebResourceRequest) -> WebResourceResponse?)?,
++    ) : WebViewClient() {
++        override fun onPageFinished(view: WebView, url: String?) {
++            super.onPageFinished(view, url)
++            pageFinished(view, url)
++        }
++        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
++            return interceptRequest?.invoke(view, request) ?: super.shouldInterceptRequest(view, request)
++        }
++        @Deprecated("Legacy fallback for API 21-22")
++        @Suppress("OVERRIDE_DEPRECATION")
++        override fun onReceivedError(view: WebView, errorCode: Int, description: String?, failingUrl: String?) {
++            super.onReceivedError(view, errorCode, description, failingUrl)
++            mainFrameError.onMainFrameError(errorCode, description ?: "")
++        }
++    }
++
++    @RequiresApi(Build.VERSION_CODES.M)
++    private class Api23WebViewClient(
++        private val pageFinished: (WebView, String?) -> Unit,
++        private val mainFrameError: MainFrameErrorListener,
++        private val interceptRequest: ((WebView, WebResourceRequest) -> WebResourceResponse?)?,
++        private val httpErrorMainFrame: (() -> Unit)?,
++    ) : WebViewClient() {
++        override fun onPageFinished(view: WebView, url: String?) {
++            super.onPageFinished(view, url)
++            pageFinished(view, url)
++        }
++        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
++            return interceptRequest?.invoke(view, request) ?: super.shouldInterceptRequest(view, request)
++        }
++        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
++            super.onReceivedError(view, request, error)
++            if (request.isForMainFrame) {
++                mainFrameError.onMainFrameError(error.errorCode, error.description?.toString() ?: "")
++            }
++        }
++        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
++            super.onReceivedHttpError(view, request, errorResponse)
++            if (request.isForMainFrame) {
++                httpErrorMainFrame?.invoke()
++            }
++        }
++    }
++}
+diff --git a/app/src/main/java/us/shandian/giga/get/HlsDownloader.kt b/app/src/main/java/us/shandian/giga/get/HlsDownloader.kt
+index f1aaec8..77ed003 100644
+--- a/app/src/main/java/us/shandian/giga/get/HlsDownloader.kt
++++ b/app/src/main/java/us/shandian/giga/get/HlsDownloader.kt
+@@ -15,6 +15,7 @@ import us.shandian.giga.hls.transfer.TransferProgress
+ import us.shandian.giga.hls.transfer.TransferProgressListener
+ import us.shandian.giga.hls.transfer.useTransferConnection
+ import java.io.File
++import us.shandian.giga.hls.transfer.contentLengthLongCompat
+ import java.io.IOException
+ import java.io.InputStream
+ 
+@@ -151,7 +152,7 @@ internal class HlsDownloader(
+                 if (statusCode < 200 || statusCode > 299) {
+                     throw TransferHttpException(statusCode)
+                 }
+-                val contentLength = connection.contentLengthLong
++                val contentLength = connection.contentLengthLongCompat()
+                 if (contentLength > 0) {
+                     updateEstimatedLength(index, contentLength, 0)
+                 }
+diff --git a/app/src/main/java/us/shandian/giga/hls/transfer/HlsSegmentFileTransferEngine.kt b/app/src/main/java/us/shandian/giga/hls/transfer/HlsSegmentFileTransferEngine.kt
+index bf47f5b..40b1ebd 100644
+--- a/app/src/main/java/us/shandian/giga/hls/transfer/HlsSegmentFileTransferEngine.kt
++++ b/app/src/main/java/us/shandian/giga/hls/transfer/HlsSegmentFileTransferEngine.kt
+@@ -426,7 +426,7 @@ class HlsSegmentFileTransferEngine(
+                     throw TransferHttpException(statusCode)
+                 }
+ 
+-                val expectedBytes = expectedBytes(byteRange, connection.contentLengthLong)
++                val expectedBytes = expectedBytes(byteRange, connection.contentLengthLongCompat())
+                 val bytesWritten = connection.inputStream.use { input ->
+                     copyPart(
+                         input = input,
+@@ -466,12 +466,12 @@ class HlsSegmentFileTransferEngine(
+                 }
+ 
+                 val bytes = connection.inputStream.use { input ->
+-                    copyPartToMemory(input, initialMemoryBufferCapacity(connection.contentLengthLong))
++                    copyPartToMemory(input, initialMemoryBufferCapacity(connection.contentLengthLongCompat()))
+                 }
+ 
+                 return MemoryTransferResult(
+                     bytes = bytes,
+-                    expectedBytes = expectedBytes(byteRange, connection.contentLengthLong),
++                    expectedBytes = expectedBytes(byteRange, connection.contentLengthLongCompat()),
+                     statusCode = statusCode,
+                     finalUrl = connection.url.toString(),
+                 )
+diff --git a/app/src/main/java/us/shandian/giga/hls/transfer/HttpContentLengthCompat.kt b/app/src/main/java/us/shandian/giga/hls/transfer/HttpContentLengthCompat.kt
+new file mode 100644
+index 0000000..9619cff
+--- /dev/null
++++ b/app/src/main/java/us/shandian/giga/hls/transfer/HttpContentLengthCompat.kt
+@@ -0,0 +1,12 @@
++package us.shandian.giga.hls.transfer
++
++import android.os.Build
++import java.net.URLConnection
++
++fun URLConnection.contentLengthLongCompat(): Long {
++    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
++        contentLengthLong
++    } else {
++        getHeaderField("Content-Length")?.trim()?.toLongOrNull() ?: contentLength.toLong()
++    }
++}
+diff --git a/app/src/main/res/drawable-night/splash_background.xml b/app/src/main/res/drawable-night/splash_background.xml
+index d519853..5d30bd5 100644
+--- a/app/src/main/res/drawable-night/splash_background.xml
++++ b/app/src/main/res/drawable-night/splash_background.xml
+@@ -1,12 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-
+-    <item
+-        android:drawable="@color/dark_youtube_primary_color"/>
+-
+-    <item>
+-        <bitmap
+-            android:src="@drawable/ic_pipepipe"
+-            android:gravity="center_vertical|center_horizontal" />
+-    </item>
+-</layer-list>
+\ No newline at end of file
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/dark_youtube_primary_color" />
++</shape>
+diff --git a/app/src/main/res/drawable/ic_youtube.xml b/app/src/main/res/drawable/ic_youtube.xml
+index c601c0b..64bd3b7 100644
+--- a/app/src/main/res/drawable/ic_youtube.xml
++++ b/app/src/main/res/drawable/ic_youtube.xml
+@@ -5,6 +5,6 @@
+         android:viewportWidth="24"
+         android:tint="@color/defaultIconTint">
+     <path
+-            android:pathData="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9.5 16.5v-9l7 4.5-7 4.5z"
++            android:pathData="M20 4H4c-1.1 0-2 0.9-2 2v12c0 1.1 0.9 2 2 2h16c1.1 0 2-0.9 2-2V6c0-1.1-0.9-2-2-2zM9.5 16.5v-9l7 4.5-7 4.5z"
+             android:fillColor="#FF000000"/>
+ </vector>
+diff --git a/app/src/main/res/drawable/not_available_monkey.xml b/app/src/main/res/drawable/not_available_monkey.xml
+index b15a381..c64ccbe 100644
+--- a/app/src/main/res/drawable/not_available_monkey.xml
++++ b/app/src/main/res/drawable/not_available_monkey.xml
+@@ -1,7 +1,7 @@
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+     android:width="2608dp"
+     android:height="1469dp"
+-    android:tint="?attr/colorAccent"
++    android:tint="@color/not_available_monkey_tint"
+     android:viewportWidth="2608"
+     android:viewportHeight="1469">
+     <path
+diff --git a/app/src/main/res/drawable/splash_background.xml b/app/src/main/res/drawable/splash_background.xml
+index a6d4997..4679d05 100644
+--- a/app/src/main/res/drawable/splash_background.xml
++++ b/app/src/main/res/drawable/splash_background.xml
+@@ -1,12 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-
+-    <item
+-        android:drawable="@color/main_theme_color"/>
+-
+-    <item>
+-        <bitmap
+-            android:src="@drawable/ic_pipepipe"
+-            android:gravity="center_vertical|center_horizontal" />
+-    </item>
+-</layer-list>
+\ No newline at end of file
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/main_theme_color" />
++</shape>
+diff --git a/app/src/main/res/layout-land/activity_player_queue_control.xml b/app/src/main/res/layout-land/activity_player_queue_control.xml
+index 2b21c88..d64dc20 100644
+--- a/app/src/main/res/layout-land/activity_player_queue_control.xml
++++ b/app/src/main/res/layout-land/activity_player_queue_control.xml
+@@ -123,7 +123,7 @@
+                 android:focusable="true"
+                 android:scaleType="fitCenter"
+                 android:src="@drawable/exo_controls_rewind"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 tools:ignore="ContentDescription" />
+ 
+             <ImageButton
+@@ -139,7 +139,7 @@
+                 android:clickable="true"
+                 android:focusable="true"
+                 android:scaleType="fitCenter"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 app:srcCompat="@drawable/ic_pause"
+                 tools:ignore="ContentDescription" />
+ 
+@@ -158,7 +158,7 @@
+                 android:indeterminate="true"
+                 android:padding="2dp"
+                 android:scaleType="fitCenter"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 android:visibility="invisible" />
+ 
+             <ImageButton
+@@ -173,7 +173,7 @@
+                 android:focusable="true"
+                 android:scaleType="fitCenter"
+                 android:src="@drawable/exo_controls_fastforward"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 tools:ignore="ContentDescription" />
+         </RelativeLayout>
+ 
+@@ -200,7 +200,7 @@
+                 android:gravity="center"
+                 android:minWidth="50dp"
+                 android:scaleType="fitCenter"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 app:srcCompat="@drawable/ic_previous"
+                 tools:ignore="ContentDescription" />
+ 
+@@ -215,7 +215,7 @@
+                 android:clickable="true"
+                 android:focusable="true"
+                 android:scaleType="fitXY"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 app:srcCompat="@drawable/ic_repeat"
+                 tools:ignore="ContentDescription" />
+ 
+@@ -236,7 +236,7 @@
+                 android:clickable="true"
+                 android:focusable="true"
+                 android:scaleType="fitXY"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 app:srcCompat="@drawable/ic_shuffle"
+                 tools:ignore="ContentDescription" />
+ 
+@@ -254,7 +254,7 @@
+                 android:gravity="center"
+                 android:minWidth="50dp"
+                 android:scaleType="fitCenter"
+-                android:tint="?attr/colorAccent"
++                app:tint="?attr/colorAccent"
+                 app:srcCompat="@drawable/ic_next"
+                 tools:ignore="ContentDescription" />
+         </RelativeLayout>
+diff --git a/app/src/main/res/layout-large-land/fragment_video_detail.xml b/app/src/main/res/layout-large-land/fragment_video_detail.xml
+index c500dc0..f193292 100644
+--- a/app/src/main/res/layout-large-land/fragment_video_detail.xml
++++ b/app/src/main/res/layout-large-land/fragment_video_detail.xml
+@@ -204,7 +204,6 @@
+                             android:layout_gravity="top|end"
+                             android:layout_marginTop="11dp"
+                             android:layout_marginEnd="10dp"
+-                            android:foreground="?attr/focused_selector"
+                             app:srcCompat="@drawable/ic_expand_more"
+                             tools:ignore="ContentDescription" />
+ 
+@@ -263,7 +262,6 @@
+                                 android:layout_toStartOf="@id/details_panel"
+                                 android:layout_toLeftOf="@id/details_panel"
+                                 android:background="?attr/selectableItemBackground"
+-                                android:foreground="?attr/focused_selector"
+                                 android:focusable="true"
+                                 android:gravity="center_vertical"
+                                 android:orientation="horizontal"
+@@ -450,7 +448,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/add_to_playlist"
+                                 android:focusable="true"
+@@ -467,7 +464,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/play_audio"
+                                 android:focusable="true"
+@@ -484,7 +480,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/open_in_popup_mode"
+                                 android:focusable="true"
+@@ -501,7 +496,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/controls_download_desc"
+                                 android:focusable="true"
+@@ -533,7 +527,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/share"
+                                 android:focusable="true"
+@@ -550,7 +543,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/open_in_browser"
+                                 android:focusable="true"
+@@ -567,7 +559,6 @@
+                                     android:layout_gravity="center_vertical"
+                                     android:layout_weight="1"
+                                     android:background="?attr/selectableItemBackgroundBorderless"
+-                                    android:foreground="?attr/focused_selector"
+                                     android:clickable="true"
+                                     android:contentDescription="@string/sleep_timer_length_title"
+                                     android:focusable="true"
+@@ -584,7 +575,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/cast_to_pipepipe"
+                                 android:focusable="true"
+@@ -601,7 +591,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/crash_the_player"
+                                 android:focusable="true"
+diff --git a/app/src/main/res/layout/activity_player_queue_control.xml b/app/src/main/res/layout/activity_player_queue_control.xml
+index d828430..687009d 100644
+--- a/app/src/main/res/layout/activity_player_queue_control.xml
++++ b/app/src/main/res/layout/activity_player_queue_control.xml
+@@ -175,7 +175,7 @@
+             android:clickable="true"
+             android:focusable="true"
+             android:scaleType="fitXY"
+-            android:tint="?attr/colorAccent"
++            app:tint="?attr/colorAccent"
+             app:srcCompat="@drawable/ic_repeat"
+             tools:ignore="ContentDescription" />
+ 
+@@ -190,7 +190,7 @@
+             android:clickable="true"
+             android:focusable="true"
+             android:scaleType="fitCenter"
+-            android:tint="?attr/colorAccent"
++            app:tint="?attr/colorAccent"
+             app:srcCompat="@drawable/ic_previous"
+             tools:ignore="ContentDescription" />
+ 
+@@ -206,7 +206,7 @@
+             android:focusable="true"
+             android:scaleType="fitCenter"
+             android:src="@drawable/exo_controls_rewind"
+-            android:tint="?attr/colorAccent" />
++            app:tint="?attr/colorAccent" />
+ 
+         <ImageButton
+             android:id="@+id/control_play_pause"
+@@ -220,7 +220,7 @@
+             android:clickable="true"
+             android:focusable="true"
+             android:scaleType="fitCenter"
+-            android:tint="?attr/colorAccent"
++            app:tint="?attr/colorAccent"
+             app:srcCompat="@drawable/ic_pause"
+             tools:ignore="ContentDescription" />
+ 
+@@ -239,7 +239,7 @@
+             android:indeterminate="true"
+             android:padding="2dp"
+             android:scaleType="fitCenter"
+-            android:tint="?attr/colorAccent"
++            app:tint="?attr/colorAccent"
+             android:visibility="invisible"
+             tools:visibility="visible" />
+ 
+@@ -256,7 +256,7 @@
+             android:focusable="true"
+             android:scaleType="fitCenter"
+             android:src="@drawable/exo_controls_fastforward"
+-            android:tint="?attr/colorAccent" />
++            app:tint="?attr/colorAccent" />
+ 
+         <androidx.appcompat.widget.AppCompatImageButton
+             android:id="@+id/control_forward"
+@@ -269,7 +269,7 @@
+             android:clickable="true"
+             android:focusable="true"
+             android:scaleType="fitCenter"
+-            android:tint="?attr/colorAccent"
++            app:tint="?attr/colorAccent"
+             app:srcCompat="@drawable/ic_next"
+             tools:ignore="ContentDescription" />
+ 
+@@ -285,7 +285,7 @@
+             android:clickable="true"
+             android:focusable="true"
+             android:scaleType="fitXY"
+-            android:tint="?attr/colorAccent"
++            app:tint="?attr/colorAccent"
+             app:srcCompat="@drawable/ic_shuffle"
+             tools:ignore="ContentDescription" />
+ 
+diff --git a/app/src/main/res/layout/fragment_video_detail.xml b/app/src/main/res/layout/fragment_video_detail.xml
+index 18e3ff0..d6537b2 100644
+--- a/app/src/main/res/layout/fragment_video_detail.xml
++++ b/app/src/main/res/layout/fragment_video_detail.xml
+@@ -192,7 +192,6 @@
+                         android:layout_gravity="top|end"
+                         android:layout_marginTop="11dp"
+                         android:layout_marginEnd="10dp"
+-                        android:foreground="?attr/focused_selector"
+                         app:srcCompat="@drawable/ic_expand_more"
+                         tools:ignore="ContentDescription" />
+ 
+@@ -251,7 +250,6 @@
+                             android:layout_toStartOf="@id/details_panel"
+                             android:layout_toLeftOf="@id/details_panel"
+                             android:background="?attr/selectableItemBackground"
+-                            android:foreground="?attr/focused_selector"
+                             android:gravity="center_vertical"
+                             android:orientation="horizontal"
+                             android:padding="6dp">
+@@ -436,7 +434,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/add_to_playlist"
+                             android:focusable="true"
+@@ -453,7 +450,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/play_audio"
+                             android:focusable="true"
+@@ -470,7 +466,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/open_in_popup_mode"
+                             android:focusable="true"
+@@ -487,7 +482,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/controls_download_desc"
+                             android:focusable="true"
+@@ -517,7 +511,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/share"
+                             android:focusable="true"
+@@ -534,7 +527,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/open_in_browser"
+                             android:focusable="true"
+@@ -551,7 +543,6 @@
+                                 android:layout_gravity="center_vertical"
+                                 android:layout_weight="1"
+                                 android:background="?attr/selectableItemBackgroundBorderless"
+-                                android:foreground="?attr/focused_selector"
+                                 android:clickable="true"
+                                 android:contentDescription="@string/sleep_timer_length_title"
+                                 android:focusable="true"
+@@ -568,7 +559,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/cast_to_pipepipe"
+                             android:focusable="true"
+@@ -585,7 +575,6 @@
+                             android:layout_gravity="center_vertical"
+                             android:layout_weight="1"
+                             android:background="?attr/selectableItemBackgroundBorderless"
+-                            android:foreground="?attr/focused_selector"
+                             android:clickable="true"
+                             android:contentDescription="@string/crash_the_player"
+                             android:focusable="true"
+diff --git a/app/src/main/res/layout/item_metadata.xml b/app/src/main/res/layout/item_metadata.xml
+index 4c2f617..31dedd8 100644
+--- a/app/src/main/res/layout/item_metadata.xml
++++ b/app/src/main/res/layout/item_metadata.xml
+@@ -24,7 +24,6 @@
+         android:layout_width="0dp"
+         android:layout_height="wrap_content"
+         android:layout_marginStart="16dp"
+-        android:foreground="?attr/focused_selector"
+         app:layout_constraintBottom_toBottomOf="parent"
+         app:layout_constraintEnd_toEndOf="parent"
+         app:layout_constraintStart_toEndOf="@+id/metadata_type_view"
+diff --git a/app/src/main/res/layout/item_stream_segment.xml b/app/src/main/res/layout/item_stream_segment.xml
+index 3c76317..ee651c7 100644
+--- a/app/src/main/res/layout/item_stream_segment.xml
++++ b/app/src/main/res/layout/item_stream_segment.xml
+@@ -7,7 +7,6 @@
+     android:background="?attr/selector"
+     android:clickable="true"
+     android:focusable="true"
+-    android:foreground="?attr/selectableItemBackground"
+     android:paddingStart="16dp"
+     android:paddingTop="4dp"
+     android:paddingEnd="16dp"
+diff --git a/app/src/main/res/layout/play_queue_item.xml b/app/src/main/res/layout/play_queue_item.xml
+index f266af0..03ef133 100644
+--- a/app/src/main/res/layout/play_queue_item.xml
++++ b/app/src/main/res/layout/play_queue_item.xml
+@@ -7,8 +7,7 @@
+     android:layout_height="wrap_content"
+     android:background="?attr/selector"
+     android:clickable="true"
+-    android:focusable="true"
+-    android:foreground="?attr/selectableItemBackground">
++    android:focusable="true">
+ 
+     <ImageView
+         android:id="@+id/itemThumbnailView"
+diff --git a/app/src/main/res/menu/menu_play_queue.xml b/app/src/main/res/menu/menu_play_queue.xml
+index 66a02ec..3c1e74f 100644
+--- a/app/src/main/res/menu/menu_play_queue.xml
++++ b/app/src/main/res/menu/menu_play_queue.xml
+@@ -14,7 +14,7 @@
+     <item
+         android:id="@+id/action_playback_speed"
+         android:title="1x"
+-        android:tooltipText="@string/playback_speed_control"
++        app:tooltipText="@string/playback_speed_control"
+         android:visible="true"
+         app:showAsAction="ifRoom" />
+ 
+diff --git a/app/src/main/res/values-night/colors.xml b/app/src/main/res/values-night/colors.xml
+index 99026e7..d97e80d 100644
+--- a/app/src/main/res/values-night/colors.xml
++++ b/app/src/main/res/values-night/colors.xml
+@@ -2,4 +2,7 @@
+ <resources>
+     <color name="contrastColor">@color/white</color>
+     <color name="defaultIconTint">@color/white</color>
++    <color name="error_activity_bg">#121212</color>
++    <color name="error_activity_fg">#FFFFFF</color>
++    <color name="not_available_monkey_tint">#FFFFFF</color>
+ </resources>
+diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
+index d7224c6..4ebe945 100644
+--- a/app/src/main/res/values/colors.xml
++++ b/app/src/main/res/values/colors.xml
+@@ -96,4 +96,7 @@
+     <color name="filler_segment">#7300ff</color>
+     <color name="pending_segment">#ffffff</color>
+ 
++    <color name="error_activity_bg">#FFFFFF</color>
++    <color name="error_activity_fg">#111111</color>
++    <color name="not_available_monkey_tint">#000000</color>
+ </resources>
+diff --git a/app/src/main/res/values/ids.xml b/app/src/main/res/values/ids.xml
+new file mode 100644
+index 0000000..7760d51
+--- /dev/null
++++ b/app/src/main/res/values/ids.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <item name="selection_original_background" type="id" />
++</resources>
+diff --git a/app/src/main/res/values/styles.xml b/app/src/main/res/values/styles.xml
+index 7d93e0a..b137793 100644
+--- a/app/src/main/res/values/styles.xml
++++ b/app/src/main/res/values/styles.xml
+@@ -179,4 +179,11 @@
+         <item name="android:background">@color/black_bottom_sheet_color</item>
+     </style>
+ 
++    <style name="ErrorActivityTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
++        <item name="colorPrimary">#333333</item>
++        <item name="colorPrimaryDark">#222222</item>
++        <item name="colorAccent">#1976D2</item>
++        <item name="android:windowBackground">@color/error_activity_bg</item>
++        <item name="android:textColorPrimary">@color/error_activity_fg</item>
++    </style>
+ </resources>
+diff --git a/gradle.properties b/gradle.properties
+index 99bc237..2b2a0a9 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -4,9 +4,9 @@ android.nonFinalResIds=false
+ android.nonTransitiveRClass=false
+ android.builtInKotlin=false
+ android.newDsl=false
+-org.gradle.jvmargs=-Xmx4096M -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8
+-org.gradle.configuration-cache=true
+-org.gradle.configuration-cache.problems=warn
++org.gradle.jvmargs=-Xmx2560M -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8
++org.gradle.configuration-cache=false
+ org.gradle.caching=true
+-org.gradle.parallel=true
++org.gradle.parallel=false
++kotlin.daemon.jvmargs=-Xmx1024M
+ systemProp.file.encoding=utf-8
